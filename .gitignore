@@ -1,0 +1,12 @@
+# Python 虚拟环境：其他电脑可以根据 requirements.txt 重新创建
+.venv/
+
+# Python 自动生成的缓存
+__pycache__/
+*.pyc
+
+# 大型模型权重：从课程原始包获取，不直接提交到普通 Git 仓库
+openclip.npz
+
+# 检索时导出的结果
+results/
