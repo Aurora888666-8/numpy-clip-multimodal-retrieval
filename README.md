@@ -94,3 +94,9 @@ python -B plot_results.py results/top3-text/results.json
 
 输出图片为 `results/top3-text/scores.png`。
 相似度用于比较候选结果，不表示正确率或概率。
+
+### 文字搜图演示
+
+输入 `a panda`，第一名是成都大熊猫繁育研究基地的一张熊猫照片。
+
+![熊猫图片检索的前三名余弦相似度](images/panda-scores.png)
