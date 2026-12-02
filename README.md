@@ -1,8 +1,8 @@
 # NumPy 图文编码与检索
 
-完成真实 OpenCLIP ViT-B-32 的图像编码、文本编码、相似度和目标函数练习。学生模型代码直接来自课程原学生版：保留 **TODO-01 至 TODO-09，共 45 处步骤空位**。只填写 `image_encoder.py`、`text_encoder.py`、`clip.py` 中标记的步骤；预处理、已有步骤、参数和参考数据保持原样。
+使用 NumPy 完成 OpenCLIP ViT-B-32 的图像编码、文本编码、相似度和目标函数练习，并实现双向图文检索。课程原题包含 **TODO-01 至 TODO-09，共 45 处步骤空位**。实现位于 `image_encoder.py`、`text_encoder.py` 和 `clip.py`。
 
-| 练习 | 文件与方法 | 保留的步骤空位 | 内容 |
+| 练习 | 文件与方法 | 原题步骤数 | 内容 |
 | --- | --- | ---: | --- |
 | TODO-01 | `image_encoder.py` / `ImageEncoder.patchify` | 3 | Patch 分块与轴顺序 |
 | TODO-02 | `image_encoder.py` / `MultiHeadAttention.split_heads` | 2 | 多头拆分 |
@@ -64,9 +64,23 @@ python -B test.py --text "a basketball player" --output results
 - 已通过对比损失检查。
 - 已通过十个精选图文检索案例。
 
-检查命令：
+在 VS Code 的 PowerShell 终端中，使用项目虚拟环境运行检查：
 
-    python -B test.py --check
+```powershell
+.\.venv\Scripts\python.exe -B test.py --check
+```
+
+本次运行中，图像和文本特征与教师 FP32 参考一致。对比损失约为 `1.2922e-05`，通过了有限且非负的检查。文字搜图和图片搜文各通过 5 个精选案例。
+
+主要数组维度（`B` 为一次处理的样本数）：
+
+| 过程 | 维度变化 |
+| --- | --- |
+| 图像编码 | 输入 `[B,3,224,224]` → 分块 `[B,49,3072]` → 含 CLS 的序列 `[B,50,768]` → 图像特征 `[B,512]` |
+| 文本编码 | token 编号 `[B,77]` → 序列特征 `[B,77,512]` → 提取 EOT 位置并投影得到文本特征 `[B,512]` |
+| 相似度 | `N` 张图的 `[N,512]` 特征乘以 `M` 条文本转置后的 `[512,M]` 特征，得到 `[N,M]` 个配对分数 |
+
+调试记录：首次运行曾在 GELU 处遇到 `MemoryError`。排查确认 Python 是 64 位，Windows 的可用内存提交额度不足。遇到同样问题时，可以查看任务管理器「性能 → 内存」中的「已提交」，关闭暂时不用的程序后再运行检查。之后的完整检查通过了全部 10 个案例。
 
 模型权重 openclip.npz 未上传到 GitHub。
 运行前，请从课程原始项目包中取得该文件，
@@ -97,6 +111,16 @@ python -B plot_results.py results/top3-text/results.json
 
 ### 文字搜图演示
 
-输入 `a panda`，第一名是成都大熊猫繁育研究基地的一张熊猫照片。
+输入 `a panda`，第一名是成都大熊猫繁育研究基地的一张熊猫照片，余弦相似度为 `0.7133`。
 
 ![熊猫图片检索的前三名余弦相似度](images/panda-scores.png)
+
+### 图片搜文演示
+
+将[熊猫照片](demo_data/images/n24_017ea726-ccc3-5ace-840d-11dac408bbea.jpg)作为查询，在图库的 10 条已有描述中取前三名：
+
+```powershell
+.\.venv\Scripts\python.exe -B demo.py --image "demo_data/images/n24_017ea726-ccc3-5ace-840d-11dac408bbea.jpg" --output results/top3-image
+```
+
+第一名的描述为 “A panda relaxing at the Chengdu Research Base of Giant Panda Breeding.”，余弦相似度为 `0.8119`。导出目录中的 `01.txt` 保存了第一名的描述和文章标题，`results.json` 保存了前三名和对应分数。
