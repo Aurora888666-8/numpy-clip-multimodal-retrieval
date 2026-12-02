@@ -1,4 +1,4 @@
-# P4：NumPy 图文编码与检索（学生版）
+# NumPy 图文编码与检索
 
 完成真实 OpenCLIP ViT-B-32 的图像编码、文本编码、相似度和目标函数练习。学生模型代码直接来自课程原学生版：保留 **TODO-01 至 TODO-09，共 45 处步骤空位**。只填写 `image_encoder.py`、`text_encoder.py`、`clip.py` 中标记的步骤；预处理、已有步骤、参数和参考数据保持原样。
 
@@ -71,3 +71,26 @@ python -B test.py --text "a basketball player" --output results
 模型权重 openclip.npz 未上传到 GitHub。
 运行前，请从课程原始项目包中取得该文件，
 并放在与 clip.py、test.py 相同的目录下。
+
+## Top-K 检索和分数图表
+
+安装演示依赖：
+
+```powershell
+python -m pip install -r requirements-demo.txt
+```
+
+检索前三名并导出结果：
+
+```powershell
+python -B demo.py --text "a person riding a bicycle" --output results/top3-text
+```
+
+根据结果生成柱状图：
+
+```powershell
+python -B plot_results.py results/top3-text/results.json
+```
+
+输出图片为 `results/top3-text/scores.png`。
+相似度用于比较候选结果，不表示正确率或概率。
