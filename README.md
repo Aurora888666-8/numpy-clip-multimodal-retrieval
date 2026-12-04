@@ -124,3 +124,39 @@ python -B plot_results.py results/top3-text/results.json
 ```
 
 第一名的描述为 “A panda relaxing at the Chengdu Research Base of Giant Panda Breeding.”，余弦相似度为 `0.8119`。导出目录中的 `01.txt` 保存了第一名的描述和文章标题，`results.json` 保存了前三名和对应分数。
+
+## P1–P4 综合网页
+
+在包含 `web_app.py` 的目录中打开 VS Code PowerShell 终端。先把课程权重 `openclip.npz` 放到此目录，再运行：
+
+```powershell
+# 安装网页服务和绘图依赖。
+.\.venv\Scripts\python.exe -m pip install -r requirements-web.txt
+
+# 启动本地服务。演示结束时按 Ctrl + C。
+.\.venv\Scripts\python.exe -B -m uvicorn web_app:app --host 127.0.0.1 --port 8765
+```
+
+打开 [本地图文检索](http://127.0.0.1:8765)。
+
+1. 选择「文字搜图」，输入 `a panda` 并点击「开始检索」。课程演示图库中，第一名是第 08 条熊猫照片，分数约为 `0.7133`。
+2. 选择「图片搜文」，上传这张熊猫照片，也可以选择「使用熊猫示例」。第一名是第 08 条的熊猫描述，分数约为 `0.8119`。
+3. 查询后查看前三名和全图库柱状图。图中的 `Row 08` 与卡片上的「图库 08」对应。
+
+网页使用 FastAPI 和 Uvicorn。检索复用 P4 的图像编码器、文本编码器和相似度计算，Matplotlib 为图库的每条记录绘制一根分数柱。图库由本地图片及 JSON 描述组成。首次检索会计算每条记录的图像和文本特征，两组 NumPy 数组保存在服务进程内供后续查询使用。
+
+如需自建图库，把图片和 JSON 清单放在同一图库目录，图片路径从清单所在目录算起。清单格式如下，`headline` 可省略，描述建议用英文：
+
+```json
+{
+  "gallery": [
+    {
+      "image": "photos/panda.jpg",
+      "caption": "A giant panda sitting beside bamboo.",
+      "headline": "Panda at the zoo"
+    }
+  ]
+}
+```
+
+启动前在同一终端执行 `$env:CLIP_GALLERY = "D:/my-gallery/gallery.json"`，将路径换成自己的清单。恢复课程演示图库时运行 `Remove-Item Env:CLIP_GALLERY`，再重启服务。

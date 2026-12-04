@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NumPy CLIP · 图文检索</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/search.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"></span>NumPy CLIP</span>
+      <span id="gallery-count" class="catalog">正在读取图库…</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <h1>图文检索</h1>
+      <p>用英文描述找照片，或上传照片找匹配的文字。</p>
+    </div>
+
+    <div class="workspace">
+      <form id="search-form" class="query-panel">
+        <h2>开始查询</h2>
+        <div class="mode-switch" role="group" aria-label="检索方式">
+          <button id="text-mode" type="button" aria-pressed="true">文字搜图</button>
+          <button id="image-mode" type="button" aria-pressed="false">图片搜文</button>
+        </div>
+
+        <div id="text-fields">
+          <label for="query-text">英文描述</label>
+          <textarea id="query-text" maxlength="1000" rows="4" placeholder="例如 a panda"></textarea>
+          <button id="text-example" class="example" type="button" hidden>填入 a panda</button>
+        </div>
+
+        <div id="image-fields" hidden>
+          <label for="query-image">选择查询图片</label>
+          <input id="query-image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+            aria-describedby="file-hint">
+          <p id="file-hint" class="hint">JPG、PNG 或 WebP，最大 10 MB。</p>
+          <button id="image-example" class="example" type="button" hidden>使用熊猫示例</button>
+          <img id="query-preview" class="query-preview" alt="待检索图片" hidden>
+        </div>
+
+        <button id="search-button" type="submit" class="primary">开始检索</button>
+        <p id="search-error" class="error" role="alert" hidden></p>
+        <p id="search-status" class="hint" role="status">首次检索需要计算图库特征。</p>
+      </form>
+
+      <div id="results" class="results" aria-busy="false">
+        <section id="gallery-preview" aria-labelledby="preview-title">
+          <div class="section-head"><h2 id="preview-title">图库预览</h2></div>
+          <div id="preview-cards" class="cards"></div>
+        </section>
+
+        <section id="search-results" aria-labelledby="results-title" hidden>
+          <div class="section-head">
+            <h2 id="results-title">检索结果</h2>
+            <p id="query-label"></p>
+          </div>
+          <div id="match-cards" class="cards"></div>
+        </section>
+
+        <section id="chart-panel" class="chart-panel" aria-labelledby="chart-title" hidden>
+          <div class="section-head">
+            <h2 id="chart-title">图库相似度</h2>
+            <p id="chart-summary"></p>
+          </div>
+          <img id="score-chart" alt="按图库行号展示余弦相似度，绿色标出前三名">
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
