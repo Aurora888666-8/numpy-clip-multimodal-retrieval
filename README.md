@@ -14,6 +14,12 @@
 | TODO-08 | `clip.py` / `CLIP.similarity` | 1 | 图文相似度 |
 | TODO-09 | `clip.py` / `CLIP.contrastive_loss` | 6 | 对称 CLIP 目标函数 |
 
+## 项目流程
+
+首次查询时，系统对图库中的图像和文字分别编码并缓存特征。后续查询只编码新输入，用余弦相似度对另一种模态的候选排序，并展示前三名和全库分数图。图中红框表示本项目实现的部分，蓝框表示课程提供或复用的部分。
+
+![NumPy CLIP 流程图，展示图库特征缓存、文字搜图、图片搜文及结果排序](images/clip-retrieval-flowchart.png)
+
 ## 环境与运行
 
 使用 Python 3.9 或更新版本；仅需 NumPy 和 Pillow。无需 GPU。先安装依赖，再在本 README 所在目录运行命令：
